@@ -1,75 +1,259 @@
 /*
  * Club de Futsal · Hoja de estilos
- * Organización: tokens -> base -> componentes -> responsivo.
- * Layout: Flexbox (navegación, filtros) y Grid (resumen, formularios, columnas).
+ *
+ * Orden del archivo (de lo general a lo específico):
+ *   1 Tokens (variables) -> 2 Cabecera -> 3 Estructura -> 4 Formularios -> 5 Tablas
+ *   6 Responsivo -> 7 Edición -> 8 Validación y animaciones -> 9 Menú con linterna -> 10 Dashboard
+ *
+ * Técnicas: variables CSS para colores y tema, Flexbox para filas de una dimensión,
+ * Grid para columnas y tarjetas, auto-fit/minmax para adaptarse sin muchos breakpoints,
+ * :focus-visible y prefers-reduced-motion para accesibilidad.
  */
-/* ===== Tokens: verde césped profundo + dorado (claro / oscuro) ===== */
+/* ===== 1. TOKENS DE DISEÑO =====
+   Colores, tipografías y sombras se definen una sola vez como variables (--nombre) y se usan con var(--nombre).
+   Cambiar un valor aquí cambia todo el sitio. Hay tema claro, oscuro automático y oscuro forzado. */
+/* Tema claro. --bg fondo, --sf superficies (tarjetas), --tx texto, --mu texto atenuado, --bd bordes, --hd cabecera, --btn botones, --ok/--bad estados. */
 :root{--bg:#f1f4f2;--sf:#fff;--tx:#10201a;--mu:#5d6f66;--bd:#dce4df;--hd:#0f3d2b;--btn:#0f3d2b;--onbtn:#fff;--gold:#c9a24a;--num:#0f3d2b;--ok:#17784c;--bad:#b3372c;--sh:0 1px 2px rgba(15,61,43,.06),0 8px 24px rgba(15,61,43,.06);
 --fs:"Avenir Next","Segoe UI",system-ui,sans-serif;--fh:Georgia,"Times New Roman",serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Modo oscuro automático según el sistema, salvo que la persona haya forzado 'Claro' con el botón de tema. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1511;--sf:#12211a;--tx:#e9f0ec;--mu:#93a99d;--bd:#243a30;--hd:#0a2a1d;--btn:#d6b25e;--onbtn:#14210f;--num:#d6b25e;--ok:#4fcf8c;--bad:#ff9186;--sh:none}}
+/* Modo oscuro forzado desde el botón de tema (JavaScript pone data-theme='dark'). */
 :root[data-theme="dark"]{--bg:#0b1511;--sf:#12211a;--tx:#e9f0ec;--mu:#93a99d;--bd:#243a30;--hd:#0a2a1d;--btn:#d6b25e;--onbtn:#14210f;--num:#d6b25e;--ok:#4fcf8c;--bad:#ff9186;--sh:none}
+/* Deja espacio arriba al saltar a un ancla (#pagos) para que el menú fijo no tape el título; el desplazamiento es suave. */
 html{scroll-padding-top:4.5rem;scroll-behavior:smooth}
+/* El ancho incluye relleno y borde (más fácil de calcular). Se hereda desde :root. */
 *,*::before,*::after{box-sizing:inherit}
+/* Base del sitio: fondo, color de texto, tipografía y espaciado de línea cómodo. */
 body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--fs);line-height:1.55}
-/* ===== Cabecera: líneas de cancha como motivo ===== */
+/* ===== 2. CABECERA =====
+   Fondo verde con las líneas de una cancha dibujadas solo con CSS (sin imágenes). */
+/* position:relative sirve de referencia para ubicar el dibujo de la cancha. */
 header{position:relative;overflow:hidden;background:var(--hd);color:#fff;padding:3rem 1.25rem 2.5rem}
+/* Círculo central de la cancha (decorativo). */
 header::before{content:"";position:absolute;right:-60px;top:50%;width:260px;height:260px;margin-top:-130px;border:2px solid rgba(255,255,255,.14);border-radius:50%}
+/* Línea de medio campo (decorativa). */
 header::after{content:"";position:absolute;right:69px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.14)}
+/* El texto queda por encima del dibujo y centrado con ancho máximo. */
 header>*{position:relative;z-index:1;max-width:1120px;margin-inline:auto}
 header h1{margin-block:0;font-family:var(--fh);font-weight:400;font-size:clamp(1.8rem,6vw,2.9rem);line-height:1.1;letter-spacing:-.01em}
+/* Raya dorada bajo el título. */
 header h1::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:1rem}
 header p{margin-block:.9rem 0;color:rgba(255,255,255,.78);max-width:46ch}
-/* ===== Navegación (Flexbox) ===== */
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:.25rem 1.5rem;padding:0 1rem;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
-nav a{padding:.9rem .25rem;color:var(--mu);text-decoration:none;font-weight:600;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
-nav a:hover,nav a:focus-visible{color:var(--tx);border-bottom-color:var(--gold)}
+/* ===== 3. ESTRUCTURA DE LA PÁGINA ===== */
+/* Contenedor principal: ancho máximo y centrado. */
 main{max-width:1120px;margin:0 auto;padding:2rem 1rem 1rem}
 section{margin-bottom:3rem}
+/* Cada título de sección lleva una línea que se estira a su derecha (::after con flex:1). */
 h2{display:flex;align-items:center;gap:1rem;margin:0 0 1.1rem;font-family:var(--fh);font-weight:400;font-size:1.6rem}
 h2::after{content:"";flex:1;height:1px;background:var(--bd)}
-/* ===== Resumen (Grid) ===== */
-.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}
-.dato{background:var(--sf);border:1px solid var(--bd);border-radius:.75rem;padding:1.1rem 1.2rem;box-shadow:var(--sh)}
-.dato b{display:block;font-family:var(--fh);font-weight:400;font-size:2.4rem;line-height:1.1;color:var(--num)}
-.dato span{color:var(--mu);font-size:.9rem}
-/* ===== Formularios (Grid) ===== */
+/* ===== 4. FORMULARIOS =====
+   Grid con columnas automáticas: se adaptan al ancho sin media queries. */
+/* Tarjeta de formulario. */
 form{background:var(--sf);border:1px solid var(--bd);border-radius:.75rem;padding:1.25rem;margin-bottom:1rem;box-shadow:var(--sh)}
+/* GRID responsivo: tantas columnas de al menos 210px como quepan (auto-fit + minmax). */
 fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.9rem}
 legend{font-family:var(--fh);font-size:1.15rem;margin-bottom:.9rem;padding:0}
+/* La etiqueta va encima de su campo. */
 label{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;font-weight:600;color:var(--mu)}
+/* Campos: heredan la fuente y miden al menos 44px de alto (objetivo táctil recomendado). */
 input,select{font:inherit;color:var(--tx);padding:.6rem .7rem;min-height:44px;border:1px solid var(--bd);border-radius:.5rem;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+/* Foco con borde y halo dorados. */
 input:focus,select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.28)}
-input:invalid:not(:placeholder-shown){border-color:var(--bad)}
+
+/* Anillo de foco solo para quien navega con teclado (accesibilidad). */
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* Botón principal: color de marca y 44px de alto. */
 button{font:inherit;font-weight:600;border:0;border-radius:.5rem;padding:.7rem 1.4rem;min-height:44px;margin-top:1rem;background:var(--btn);color:var(--onbtn);cursor:pointer;transition:filter .15s,transform .1s}
+/* Respuesta visual al pasar el puntero y al pulsar. */
 button:hover{filter:brightness(1.12)}button:active{transform:translateY(1px)}
+/* Botón de acción destructiva (Eliminar). */
 button.sec{background:transparent;color:var(--bad);border:1px solid var(--bd);margin:0;padding:.3rem .7rem;min-height:36px;font-size:.85rem}
 button.sec:hover{border-color:var(--bad);filter:none}
+/* Mensaje de estado (role=status) bajo cada formulario. */
 .msg{min-height:1.4rem;margin:.6rem 0 0;color:var(--ok);font-weight:600;font-size:.9rem}
+/* FLEXBOX: filtros en una fila que salta de línea cuando no caben. */
 .filtro{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:.75rem}
 .filtro label{flex-direction:row;align-items:center}
-/* ===== Tablas ===== */
+/* ===== 5. TABLAS Y ETIQUETAS ===== */
+/* Si la tabla es más ancha que la pantalla, se desplaza dentro de este contenedor y no la página entera. */
 .tabla{overflow-x:auto;background:var(--sf);border:1px solid var(--bd);border-radius:.75rem;box-shadow:var(--sh)}
+/* min-width evita que las columnas se aplasten en pantallas pequeñas. */
 table{border-collapse:collapse;width:100%;min-width:560px}
 caption{text-align:left;padding:.9rem 1rem;font-family:var(--fh);font-size:1.15rem}
 th,td{padding:.7rem 1rem;text-align:left;border-top:1px solid var(--bd)}
 th{font-size:.8rem;font-weight:600;color:var(--mu);background:var(--bg)}
+/* Resalta la fila bajo el puntero. */
 tbody tr:hover td{background:var(--bg)}
 small{color:var(--mu)}
+/* Etiqueta de estado (Al día / Pendiente); color-mix() deriva un fondo suave del color del texto. */
 .pill{display:inline-block;padding:.15rem .7rem;border-radius:999px;font-size:.8rem;font-weight:700}
 .pill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 .pill.mora{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 footer{text-align:center;color:var(--mu);padding:2rem 1rem;font-size:.85rem;border-top:1px solid var(--bd)}
-/* ===== Responsivo: escritorio ===== */
+/* ===== 6. RESPONSIVO Y ACCESIBILIDAD ===== */
+/* En pantallas de 900px o más, formulario y tabla van lado a lado. */
 @media (min-width:900px){.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1.25rem;align-items:start}form{margin-bottom:0}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Respeta a quien prefiere menos movimiento: quita transiciones y animaciones. */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
-/* ===== Edición y acciones de tabla ===== */
+/* ===== 7. EDICIÓN Y ACCIONES DE TABLA ===== */
+/* Asegura que el atributo hidden oculte el elemento aunque otra regla le asigne display. */
 [hidden]{display:none!important}
 .botones,.acc{display:flex;flex-wrap:wrap;gap:.5rem}
 .botones button{margin-top:1rem}
+/* Botón secundario (Editar). */
 button.ed{background:transparent;color:var(--tx);border:1px solid var(--bd);margin:0;padding:.3rem .7rem;min-height:36px;font-size:.85rem}
 button.ed:hover{border-color:var(--gold);filter:none}
 button.ghost{background:transparent;color:var(--mu);border:1px solid var(--bd)}
+/* Formulario en modo edición: borde dorado (JavaScript añade data-edit-id). */
 form[data-edit-id]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,74,.3)}
+/* Apila verticalmente las dos tablas del bloque de estadísticas. */
 .apilado{display:grid;gap:1.25rem;min-width:0}
+
+/* ===== 8. VALIDACIÓN VISUAL Y ANIMACIONES =====
+   Estilos de los errores (los crea JavaScript), filas nuevas y esquema de color de los controles nativos. */
+/* color-scheme hace que los controles nativos (barras de desplazamiento, selector de fecha) sigan el tema. */
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+/* Mensaje de error bajo cada campo (lo crea JavaScript). */
+.err{min-height:1.1em;color:var(--bad);font-size:.8rem;font-weight:600}
+/* Borde rojo o verde según el resultado de la validación en vivo. */
+input.campo-error,select.campo-error{border-color:var(--bad)}
+input.campo-ok,select.campo-ok{border-color:var(--ok)}
+.filtro input{flex:1 1 180px}
+/* Fila nueva: parte de un fondo dorado y se desvanece. */
+@keyframes entrada{from{background:rgba(201,162,74,.4)}to{background:transparent}}
+tr.nueva td{animation:entrada 1.6s ease-out}
+
+/* ===== 9. MENÚ CON LINTERNA =====
+   Barra oscura con una lámpara que cuelga arriba. JavaScript actualiza --ang y --len; CSS hace el movimiento. */
+/* Barra fija arriba; flex en columna deja la lámpara encima y la píldora debajo. overflow:hidden recorta el haz de luz. */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:120px;padding:4.1rem 1rem .9rem;overflow:hidden;background:radial-gradient(60% 100% at 50% 0%,#12382a,#06201a);border-bottom:1px solid rgba(255,255,255,.1);--ang:0deg;--len:40px}
+/* Cápsula que agrupa los enlaces del menú. */
+.pildora{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;padding:.4rem;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05)}
+nav a{padding:.65rem 1.25rem;border:0;border-radius:999px;color:rgba(255,255,255,.65);font-size:1.02rem;font-weight:600;text-decoration:none;transition:color .2s,background .2s}
+nav a:hover,nav a:focus-visible{color:#fff}
+/* Enlace de la sección visible: texto con resplandor dorado. */
+nav a.activo{color:#fff;background:radial-gradient(70% 140% at 50% 0%,rgba(255,200,90,.35),rgba(255,200,90,.04));text-shadow:0 0 16px rgba(255,200,90,.9)}
+nav button{margin:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff}
+/* La lámpara gira sobre su pivote con rotate(var(--ang)); el cubic-bezier con valor mayor a 1 da un rebote tipo resorte. */
+.lampara{position:absolute;top:0;left:50%;width:60px;height:64px;margin-left:-30px;transform-origin:50% 14px;transform:rotate(var(--ang));transition:transform .6s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.lampara svg{display:block}
+/* Haz de luz: triángulo recortado con clip-path y degradado que se desvanece; su alto (--len) llega hasta el enlace. */
+.haz{position:absolute;top:46px;left:50%;width:130px;height:var(--len);transform:translateX(-50%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,214,120,.6),rgba(255,214,120,0));transition:height .6s cubic-bezier(.34,1.56,.64,1)}
+/* En pantallas bajas el menú deja de ser fijo para no tapar el contenido. */
+@media (max-height:600px){nav{position:static}}
+/* Móvil: menú más compacto. */
+@media (max-width:600px){nav{min-height:108px;padding-top:3.7rem}nav a{padding:.55rem .85rem}.pildora{border-radius:1.4rem}}
+/* ===== 10. DASHBOARD =====
+   Marco verde con menú lateral y vistas que cambian con transición de desenfoque. */
+/* Paleta del dashboard: verdes y dorados de la marca (--c0 a --c5) y colores del marco (--g1, --g2). */
+:root{--c0:#1f7a52;--c1:#c9a24a;--c2:#0f3d2b;--c3:#7fb89a;--c4:#e3c981;--c5:#6b7f74;--g1:#0f3d2b;--g2:#1c5a40;--peach:#f8f0da}
+/* Versión más clara de la paleta para el modo oscuro automático. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c0:#4fcf8c;--c1:#d6b25e;--c2:#2f8f63;--c3:#8fd1ac;--c4:#ecd391;--c5:#93a99d;--g1:#0a2a1d;--g2:#14412e;--peach:#33291a}}
+/* Paleta para el modo oscuro forzado. */
+:root[data-theme="dark"]{--c0:#4fcf8c;--c1:#d6b25e;--c2:#2f8f63;--c3:#8fd1ac;--c4:#ecd391;--c5:#93a99d;--g1:#0a2a1d;--g2:#14412e;--peach:#33291a}
+/* Marco del dashboard: GRID de dos columnas (menú lateral de 210px y contenido). */
+.orbit{display:grid;grid-template-columns:210px minmax(0,1fr);border:6px solid var(--g1);border-radius:28px;overflow:hidden;background:linear-gradient(160deg,var(--g1),var(--g2));box-shadow:0 0 0 1px var(--gold),0 18px 44px rgba(15,61,43,.25)}
+.lateral{display:flex;flex-direction:column;gap:1.2rem;padding:1.1rem .8rem;color:#fff}
+.marca{display:flex;align-items:center;gap:.6rem}
+.marca small{display:block;opacity:.8;font-size:.72rem}
+.logo{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:rgba(201,162,74,.3)}
+.grupo{display:flex;flex-direction:column;gap:.2rem}
+.grupo>small{margin:0 .4rem .2rem;opacity:.7;font-size:.7rem;letter-spacing:.08em}
+/* Botones y enlaces del menú lateral comparten el mismo aspecto. */
+.lateral [role="tab"],.lateral a{display:block;width:100%;min-height:44px;margin:0;padding:.65rem .8rem;border-radius:.7rem;background:transparent;color:rgba(255,255,255,.9);font-size:.95rem;font-weight:600;text-align:left;text-decoration:none}
+.lateral [role="tab"]:hover,.lateral a:hover{background:rgba(255,255,255,.14);filter:none}
+/* La pestaña activa se estiliza por su atributo ARIA, no por una clase: estado visual y accesible a la vez. */
+.lateral [aria-selected="true"]{background:var(--gold);color:#10261c}
+/* Panel claro donde aparecen las vistas. */
+.principal{min-width:0;margin:.55rem .55rem .55rem 0;padding:1.2rem;border-radius:20px;background:var(--bg)}
+/* Transición entre vistas: aparece desenfocada y se enfoca. */
+@keyframes entra{from{opacity:0;filter:blur(10px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:none}}
+.vista{display:grid;gap:.9rem}
+.vista.entra{animation:entra .55s ease-out}
+.cab,.cab2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+.cab h3{margin:0;font-family:var(--fh);font-size:1.5rem;font-weight:400}
+.tarjeta h4{margin:0 0 .6rem;font-size:.95rem}
+.cab2 h4{margin:0}
+.acc{display:flex;flex-wrap:wrap;gap:.5rem}
+.acc button,.acc .btn{margin:0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:.6rem 1.1rem;border-radius:.6rem;background:var(--btn);color:var(--onbtn);font-weight:600;text-decoration:none}
+.tarjeta{min-width:0;padding:1rem;border:1px solid var(--bd);border-radius:1rem;background:var(--sf);box-shadow:var(--sh)}
+.fila2{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}
+@media (min-width:1000px){.fila2{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+/* Tarjetas KPI: columnas automáticas de mínimo 150px. */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+.kpi{display:flex;flex-direction:column;gap:.1rem;padding:.9rem;overflow:hidden;border:1px solid var(--bd);border-radius:1rem;background:var(--sf);box-shadow:var(--sh)}
+.kpi-top{display:flex;align-items:center;gap:.5rem;color:var(--mu);font-size:.8rem}
+.ico{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:color-mix(in srgb,var(--c0) 18%,transparent);font-size:.85rem;font-style:normal}
+.badge{margin-left:auto;padding:.1rem .5rem;border-radius:999px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-size:.72rem;font-style:normal;font-weight:700}
+.badge.baja{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.kpi b{font-family:var(--fh);font-size:1.7rem;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi small{color:var(--mu);font-size:.75rem}
+.spark{width:100%;height:32px;margin-top:.4rem}
+/* vector-effect mantiene el grosor de la línea aunque el SVG se estire. */
+.spark polyline{fill:none;stroke:var(--c0);stroke-width:2;vector-effect:non-scaling-stroke}
+.etapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem}
+.etapa{display:flex;flex-direction:column;gap:.25rem;padding:.8rem;border:1px solid var(--bd);border-radius:.8rem;background:var(--bg)}
+/* Etapa destacada con borde dorado. */
+.etapa.sel{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 28%,transparent)}
+.etapa span,.etapa small{color:var(--mu);font-size:.78rem}
+.etapa b{font-family:var(--fh);font-size:1.4rem;font-weight:400}
+.ctrl,.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.ctrl [role="group"]{display:flex;gap:.25rem}
+.chips{margin-bottom:.6rem}
+.chip{min-height:34px;margin:0;padding:.3rem .8rem;border:1px solid var(--bd);border-radius:999px;background:transparent;color:var(--mu);font-size:.8rem}
+.chip i{font-style:normal;opacity:.7}
+/* Chip activo (botón de alternancia con aria-pressed). */
+.chip[aria-pressed="true"]{border-color:var(--c2);background:var(--c2);color:#fff}
+/* Fila de ranking: nombre, barra y valor. */
+.fila{display:grid;grid-template-columns:5.5rem 1fr 3rem;align-items:center;gap:.6rem;padding:.3rem 0;font-size:.88rem}
+.fila span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila b{text-align:right}
+/* Barras <progress> nativas, estilizadas para WebKit y Firefox. */
+progress{width:100%;height:.55rem;border:0;border-radius:999px;background:var(--bg);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--bg)}
+progress::-webkit-progress-value{border-radius:999px;background:var(--c0)}
+progress::-moz-progress-bar{border-radius:999px;background:var(--c0)}
+/* position:relative permite colocar el tooltip encima de la gráfica. */
+#chart{position:relative;margin-top:.4rem}
+#chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.l-g,.l-a{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.l-g{stroke:var(--c0)}.l-a{stroke:var(--c1)}
+.p-g,.b-g{fill:var(--c0)}.p-a,.b-a{fill:var(--c1)}
+.eje{fill:var(--mu);font-size:10px}
+.cursor{stroke:var(--mu);stroke-dasharray:3 3;opacity:0}.cursor.on{opacity:1}
+/* Tooltip: invisible hasta que JavaScript añade la clase .on. */
+.tt{position:absolute;top:0;transform:translateX(-50%);padding:.35rem .6rem;border-radius:.4rem;background:var(--tx);color:var(--bg);font-size:.8rem;white-space:nowrap;pointer-events:none;opacity:0}
+.tt.on{opacity:1}
+.leyenda{display:flex;gap:1rem;margin:.5rem 0 0;color:var(--mu);font-size:.8rem}
+.leyenda span::before{content:"";display:inline-block;width:.7rem;height:.7rem;margin-right:.35rem;border-radius:50%}
+.k-g::before{background:var(--c0)}.k-a::before{background:var(--c1)}
+.meta{text-align:center}
+#donut svg,#catdonut svg{display:block;width:150px;height:150px;margin:0 auto}
+.d-bg,.arco{fill:none;stroke-width:12}
+.d-bg{stroke:var(--bg)}
+.arco{stroke:var(--s)}
+/* Un solo modificador de color: .seg0 a .seg5 definen --s; .arco lo usa como trazo y .pto como fondo. */
+.seg0{--s:var(--c0)}.seg1{--s:var(--c1)}.seg2{--s:var(--c2)}.seg3{--s:var(--c3)}.seg4{--s:var(--c4)}.seg5{--s:var(--c5)}
+#donut text,#catdonut text{fill:var(--tx);font-family:var(--fh);font-size:24px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.8rem;text-align:left}
+.mini div{padding:.5rem;border-radius:.6rem;background:var(--bg)}
+.mini small{display:block;color:var(--mu);font-size:.7rem}
+.mini b{font-size:.9rem}
+.leyenda2{margin:.6rem 0 0;padding:0;list-style:none;font-size:.85rem;text-align:left}
+.leyenda2 li{display:flex;align-items:center;gap:.5rem;padding:.2rem 0}
+.leyenda2 b{margin-left:auto}
+.pto{width:.7rem;height:.7rem;border-radius:50%;background:var(--s)}
+/* Fichas de jugador en Grid; las de pensión pendiente usan el tono cálido --peach. */
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem;align-content:start}
+.ficha{display:flex;flex-direction:column;gap:.3rem;padding:.9rem;border:1px solid var(--bd);border-radius:.9rem;background:var(--sf)}
+.ficha.pend{background:var(--peach)}
+.ficha small{color:var(--mu)}
+.ficha .pill{align-self:flex-start}
+/* Oculta el texto a la vista pero lo deja disponible para lectores de pantalla. */
+.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Tableta y móvil: el menú lateral pasa a una barra horizontal desplazable. */
+@media (max-width:820px){.orbit{grid-template-columns:minmax(0,1fr)}.lateral{flex-direction:row;align-items:center;gap:.8rem;overflow-x:auto;padding:.7rem}.lateral small{display:none}.grupo{flex-direction:row}.lateral [role="tab"],.lateral a{width:auto;white-space:nowrap}.principal{margin:0 .5rem .5rem}}
