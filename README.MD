@@ -5,6 +5,11 @@ Sitio web responsivo para que una escuela de futsal lleve el control administrat
 **Entregable 1 · Programación Web · Unidad 1 – Fundamentos de HTML y CSS**
 Fundación Universitaria Empresarial de la Cámara de Comercio de Bogotá – Uniempresarial
 
+- **Autor:** Carlos Julio Portilla Martinez
+- **Repositorio:** https://github.com/Carlos00692/FRONT-END
+
+---
+
 ## Funcionalidades
 
 | Módulo | Qué permite |
@@ -12,7 +17,29 @@ Fundación Universitaria Empresarial de la Cámara de Comercio de Bogotá – Un
 | **Resumen** | Total de jugadores, pensiones al día, jugadores en mora y goles del club. |
 | **Jugadores** | Registrar jugadores por categoría (Sub-8 a Sub-18), filtrar por categoría, editar y eliminar. |
 | **Pensiones** | Registrar el pago mensual de cada jugador, ver el historial, editar y eliminar. El estado "Al día / Pendiente" se calcula con el mes actual. |
-| **Estadísticas** | Registrar por partido: goles, asistencias, recuperaciones, remates al arco y minutos jugados. Incluye tabla acumulada por jugador y tabla de partidos, con editar y eliminar. |
+| **Estadísticas** | Registrar por partido: goles, asistencias, recuperaciones, remates al arco y tiempo jugado en formato **mm:ss** (por ejemplo, `4:20` = 4 minutos con 20 segundos). Incluye tabla acumulada por jugador y tabla de partidos, con editar y eliminar. |
+
+## Dashboard
+
+Tablero con marco verde y menú lateral, con tres vistas que cambian con una transición de desenfoque:
+
+- **Resumen:** tarjetas con minigráficas, pensiones del mes, gráfica de líneas o barras con tooltip (5, 8 o todos los partidos), dona de meta de recaudo, pagos recientes con filtros y exportación a CSV.
+- **Rendimiento:** remates, recuperaciones, tiempo jugado, top goleadores, asistentes y recuperaciones, y goles por categoría.
+- **Pensiones:** una ficha por jugador (en tono cálido si está pendiente) y avance por categoría.
+
+El menú superior tiene una lámpara cuyo haz de luz apunta a la sección activa o sigue al puntero.
+
+## Interactividad con JavaScript (Entregable 2)
+
+| Funcionalidad | Cómo funciona |
+|---|---|
+| **Validación en tiempo real** | Mensaje de error bajo cada campo mientras se escribe y al salir del campo, con expresiones regulares y la Constraint Validation API. |
+| **Reglas cruzadas** | La edad debe corresponder a la categoría; los remates al arco no pueden ser menos que los goles; las fechas no pueden ser futuras; el documento no se repite. |
+| **Búsqueda y filtros en vivo** | Busca por nombre o documento mientras se escribe (con retardo de 200 ms) y combina el filtro de categoría. |
+| **Edición y eliminación** | Delegación de eventos con un solo `click`; eliminar pide confirmación en el mismo botón. |
+| **Tema claro / oscuro / auto** | Botón en el menú; la elección se guarda en `localStorage`. |
+| **Efectos dinámicos** | Contadores animados, filas nuevas resaltadas y sección activa en el menú (`IntersectionObserver`); se desactivan con *reducir movimiento*. |
+| **Persistencia y sincronización** | `localStorage` (datos y tema), `sessionStorage` (filtros) y evento `storage` para actualizar otras pestañas abiertas. |
 
 ## Tecnologías
 
@@ -57,7 +84,7 @@ No requiere instalación, servidor ni conexión a internet.
 | Fecha de nacimiento | `type="date"`, `min` y `max` |
 | Categoría | `select` con `required` |
 | Valor de pensión | `type="number"`, `min="10000"`, `max="500000"`, `step="1000"` |
-| Estadísticas | `type="number"`, `min="0"` y `max` por campo (minutos: máximo 60) |
+| Estadísticas | `type="number"`, `min="0"` y `max` por campo; tiempo jugado en `mm:ss` con `pattern` (máximo 60:00) |
 
 JavaScript valida únicamente lo que HTML no puede: documentos repetidos y meses de pensión ya pagados.
 
