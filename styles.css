@@ -28,17 +28,17 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--fs);line-he
 /* ===== 2. CABECERA =====
    Fondo verde con las líneas de una cancha dibujadas solo con CSS (sin imágenes). */
 /* position:relative sirve de referencia para ubicar el dibujo de la cancha. */
-header{position:relative;overflow:hidden;background:var(--hd);color:#fff;padding:3rem 1.25rem 2.5rem}
+body>header{position:relative;overflow:hidden;background:var(--hd);color:#fff;padding:3rem 1.25rem 2.5rem}
 /* Círculo central de la cancha (decorativo). */
-header::before{content:"";position:absolute;right:-60px;top:50%;width:260px;height:260px;margin-top:-130px;border:2px solid rgba(255,255,255,.14);border-radius:50%}
+body>header::before{content:"";position:absolute;right:-60px;top:50%;width:260px;height:260px;margin-top:-130px;border:2px solid rgba(255,255,255,.14);border-radius:50%}
 /* Línea de medio campo (decorativa). */
-header::after{content:"";position:absolute;right:69px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.14)}
+body>header::after{content:"";position:absolute;right:69px;top:0;bottom:0;width:2px;background:rgba(255,255,255,.14)}
 /* El texto queda por encima del dibujo y centrado con ancho máximo. */
-header>*{position:relative;z-index:1;max-width:1120px;margin-inline:auto}
-header h1{margin-block:0;font-family:var(--fh);font-weight:400;font-size:clamp(1.8rem,6vw,2.9rem);line-height:1.1;letter-spacing:-.01em}
+body>header>*{position:relative;z-index:1;max-width:1120px;margin-inline:auto}
+body>header h1{margin-block:0;font-family:var(--fh);font-weight:400;font-size:clamp(1.8rem,6vw,2.9rem);line-height:1.1;letter-spacing:-.01em}
 /* Raya dorada bajo el título. */
-header h1::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:1rem}
-header p{margin-block:.9rem 0;color:rgba(255,255,255,.78);max-width:46ch}
+body>header h1::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:1rem}
+body>header p{margin-block:.9rem 0;color:rgba(255,255,255,.78);max-width:46ch}
 /* ===== 3. ESTRUCTURA DE LA PÁGINA ===== */
 /* Contenedor principal: ancho máximo y centrado. */
 main{max-width:1120px;margin:0 auto;padding:2rem 1rem 1rem}
@@ -136,7 +136,7 @@ nav a{padding:.65rem 1.25rem;border:0;border-radius:999px;color:rgba(255,255,255
 nav a:hover,nav a:focus-visible{color:#fff}
 /* Enlace de la sección visible: texto con resplandor dorado. */
 nav a.activo{color:#fff;background:radial-gradient(70% 140% at 50% 0%,rgba(255,200,90,.35),rgba(255,200,90,.04));text-shadow:0 0 16px rgba(255,200,90,.9)}
-nav button{margin:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff}
+nav button.ed{margin:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff}
 /* La lámpara gira sobre su pivote con rotate(var(--ang)); el cubic-bezier con valor mayor a 1 da un rebote tipo resorte. */
 .lampara{position:absolute;top:0;left:50%;width:60px;height:64px;margin-left:-30px;transform-origin:50% 14px;transform:rotate(var(--ang));transition:transform .6s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
 .lampara svg{display:block}
