@@ -257,3 +257,27 @@ progress::-moz-progress-bar{border-radius:999px;background:var(--c0)}
 .solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* Tableta y móvil: el menú lateral pasa a una barra horizontal desplazable. */
 @media (max-width:820px){.orbit{grid-template-columns:minmax(0,1fr)}.lateral{flex-direction:row;align-items:center;gap:.8rem;overflow-x:auto;padding:.7rem}.lateral small{display:none}.grupo{flex-direction:row}.lateral [role="tab"],.lateral a{width:auto;white-space:nowrap}.principal{margin:0 .5rem .5rem}}
+
+/* ===== AGENDA Y CLIMA (Entregable 3) =====
+   Usa las mismas variables de color del sitio, así el tema claro/oscuro funciona sin código extra.
+   La cuadrícula (row, col-*) y las utilidades (d-flex, gap-*) vienen de Bootstrap; aquí solo está lo propio. */
+/* Formulario sin caja (para barras de búsqueda dentro de una tarjeta). */
+.form-plano{padding:0;border:0;background:none;box-shadow:none;margin-bottom:0}
+.campo-ancho{min-width:200px}
+/* Tarjeta de un día del pronóstico. */
+.dia{display:flex;flex-direction:column;align-items:center;gap:.2rem;height:100%;padding:.7rem .4rem;border:1px solid var(--bd);border-radius:.9rem;background:var(--sf);text-align:center}
+.dia.hoy{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 28%,transparent)}
+.dia b{font-family:var(--fh);font-size:1.15rem;font-weight:400;font-variant-numeric:tabular-nums}
+.dia small{color:var(--mu);font-size:.75rem}
+.ico-clima{font-size:1.7rem;line-height:1.2}
+.festivo{color:var(--bad)!important;font-weight:600}
+/* Esqueleto de carga: una pulsación suave mientras llegan los datos. */
+.dia.cargando{min-height:150px;animation:pulso 1.2s ease-in-out infinite;background:var(--bg)}
+@keyframes pulso{50%{opacity:.45}}
+/* Aviso de error con botón para reintentar. */
+.aviso{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:.8rem 1rem;border:1px solid var(--bad);border-radius:.7rem;color:var(--bad);font-weight:600}
+.aviso .ed{margin:0}
+/* Ficha de equipo: reutiliza .ficha del dashboard. */
+.equipo img{object-fit:contain;flex:none}
+.equipo p{font-size:.85rem;color:var(--mu)}
+.tarjeta h3{margin-top:0;font-family:var(--fh);font-size:1.2rem;font-weight:400}
